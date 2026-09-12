@@ -27,6 +27,8 @@ uv add <package>
 
 資料類型：`president/`, `mayor/`, `legislator/`, `councilor/`
 
+另從中選會選舉公報 PDF（`src/voter_guide/`）解析候選人照片、名冊與版面資訊，用於補齊與核對候選人資料。
+
 ## 跨專案職責邊界（硬規則）
 
 - 本專案只負責中選會候選人資料、Identity UI/DB，以及產出 `candidates.yaml`、`election_types.yaml`。

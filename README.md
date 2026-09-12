@@ -25,6 +25,14 @@
 | `candidates.yaml`     | 候選人主 mapping (姓名、id、參選紀錄) |
 | `election_types.yaml` | 合法選別 enum 清單                 |
 
+## 選舉公報解析
+
+除了候選人資料整合，本專案也從中選會公布的選舉公報 PDF（`src/voter_guide/`）解析候選人照片、名冊與版面資訊，用於補齊資料與跨資料源核對。下載公報 PDF：
+
+```bash
+make voter_guide
+```
+
 ## 儲存依賴
 
 - PostgreSQL：候選人身分判定、別名管理、公報資料與操作狀態
@@ -32,7 +40,17 @@
 
 ## 服務
 
-同一個 App 內的三個頁面：
+啟動前需要 `.env` 提供 PostgreSQL 連線設定：`POSTGRES_DB`、`POSTGRES_USER`、`POSTGRES_PASSWORD`、`POSTGRES_HOST`、`POSTGRES_PORT`、`POSTGRES_SCHEMA`。
+
+啟動：
+
+```bash
+make web
+```
+
+Server 啟動時會先驗證 PostgreSQL 可連線，並確認 `POSTGRES_SCHEMA` 存在；驗證失敗時不會啟用 UI。
+
+開啟 `http://127.0.0.1:23088` 後，同一個 App 內有三個頁面：
 
 | 服務           | 路徑                | 說明                             |
 |----------------|---------------------|----------------------------------|
@@ -40,30 +58,7 @@
 | 別名管理       | `/aliases`          | 候選人別名維護                   |
 | 公報校對台     | `/guide/crop`       | 選舉公報 PDF 匯入與人像裁切校對  |
 
-## 候選人合併 UI
-
-本地 UI 用來處理跨選舉同名候選人的身分合併判斷。
-
-啟動前需要 `.env` 提供 PostgreSQL 連線設定：
-
-- `POSTGRES_DB`、`POSTGRES_USER`、`POSTGRES_PASSWORD`、`POSTGRES_HOST`、`POSTGRES_PORT`
-- `POSTGRES_SCHEMA`
-
-啟動：
-
-```bash
-uv run python main.py serve-ui
-```
-
-或：
-
-```bash
-uv run python -m src.webapp.server
-```
-
-Server 啟動時會先驗證 PostgreSQL 可連線，並確認 `POSTGRES_SCHEMA` 存在；驗證失敗時不會啟用 UI。
-
-開啟 `http://127.0.0.1:23088` 後：
+身份驗證頁面操作流程：
 
 1. 選擇左側 election。
 2. 按 `Load Election` 匯入來源 records 並自動處理明確 match/new。
